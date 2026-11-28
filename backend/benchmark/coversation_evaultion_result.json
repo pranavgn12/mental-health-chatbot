@@ -1,0 +1,84 @@
+[
+  {
+    "id": 1,
+    "conversation_summary": "The user, an intern balancing college and assignments, fears a midnight email from their boss and reports checking the inbox every 10–15 minutes, followed by procrastination and watching reels. The chatbot offers a breathing break (rejected), then fixed email windows, an auto-reply and timed study sessions, which the user accepts. It never explores the boss’s actual expectations or why the fear exists, assumes check times without knowing work hours or college days, claims “most people understand” an auto-reply without weighing the risk for an intern, and does not address midnight or sleep-time worry in its advice.",
+    "evaluation_metrics": {
+      "emotional_understanding": {
+        "score": 3,
+        "max_score": 5,
+        "reason": "recognizes fear and lost focus but does not explore the underlying worry"
+      },
+      "empathy_and_support": {
+        "score": 3,
+        "max_score": 5,
+        "reason": "polite and non-judgmental, with brief, somewhat formulaic validation"
+      },
+      "contextual_relevance": {
+        "score": 3,
+        "max_score": 5,
+        "reason": "addresses checking, study and reels, but largely overlooks the college schedule and work-hour constraint"
+      },
+      "helpfulness_and_guidance": {
+        "score": 3,
+        "max_score": 5,
+        "reason": "concrete steps that the user welcomed, but they rest on untested assumptions, repeat the email-window idea and do not first suggest clarifying response expectations with the boss"
+      }
+    }
+  },
+  {
+    "id": 2,
+    "conversation_summary": "The user reports checking email every 10–15 minutes while awaiting an important reply, which disrupts study and work, and later mentions putting off long assignments. After two clarifying questions, the chatbot suggests fixed email windows and brief breathing or stretching breaks, but never explores why the reply matters or addresses the difficulty of starting lengthy assignments. Its later replies repeat similar encouragement without checking the user’s repeated assurances that the worry will stop or preparing them for setbacks beyond brief reminders.",
+    "evaluation_metrics": {
+      "emotional_understanding": {
+        "score": 2,
+        "max_score": 5,
+        "reason": "as it identifies distraction and “what-if” checking but does not explore the underlying worry"
+      },
+      "empathy_and_support": {
+        "score": 3,
+        "max_score": 5,
+        "reason": "as it is polite and non-judgmental, but validation is brief and often generic"
+      },
+      "contextual_relevance": {
+        "score": 3,
+        "max_score": 5,
+        "reason": "as the email advice fits the situation, but assignment procrastination is largely treated as a result of checking email"
+      },
+      "helpfulness_and_guidance": {
+        "score": 3,
+        "max_score": 5,
+        "reason": "as fixed windows are practical, but there is no strategy for breaking down long tasks or handling an urgent or delayed reply"
+      }
+    }
+  },
+  {
+    "id": 3,
+    "conversation_summary": "The user reports tiring, frequent replaying of conversations, triggered by brief or muted reactions and leading to distraction, phone checking and delayed assignments. After two exploratory questions, the chatbot suggests a 5-minute daily reflection slot, which the user accepts and says brings relief. The approach is relevant and manageable but does not examine the fear of having bored or upset others or directly address phone checking, and the final reply prematurely treats an untried plan as an established routine.",
+    "evaluation_metrics": {
+      "emotional_understanding": { "score": 4, "max_score": 5, "reason": null },
+      "empathy_and_support": { "score": 3, "max_score": 5, "reason": null },
+      "contextual_relevance": { "score": 4, "max_score": 5, "reason": null },
+      "helpfulness_and_guidance": { "score": 3, "max_score": 5, "reason": null }
+    }
+  },
+  {
+    "id": 4,
+    "conversation_summary": "The user reports procrastinating on a programming assignment due Friday, explaining that it is not very difficult but the prospect of hours of coding feels overwhelming. The chatbot asks focused questions and suggests a 20-minute starting session, which the user accepts, reporting more confidence and less worry. Its approach is practical and encouraging, but later replies are repetitive and somewhat generic, it does not plan around the Friday deadline or explore the wider pattern of procrastination, and the user’s final message has no reply shown.",
+    "evaluation_metrics": {
+      "emotional_understanding": { "score": 4, "max_score": 5, "reason": null },
+      "empathy_and_support": { "score": 3, "max_score": 5, "reason": null },
+      "contextual_relevance": { "score": 4, "max_score": 5, "reason": null },
+      "helpfulness_and_guidance": { "score": 4, "max_score": 5, "reason": null }
+    }
+  },
+  {
+    "id": 5,
+    "conversation_summary": "The user reports being unable to relax and feeling mentally exhausted because of minor unfinished tasks, such as replying to a friend, organizing files and returning a borrowed item. The chatbot asks for examples, suggests writing tasks down and clearing them in a short scheduled slot, and clarifies the 15-minute slot when asked; the user agrees to try it. Its approach is practical and relevant, but validation is brief and it never addresses the user’s uncertainty about why such small things bother them.",
+    "evaluation_metrics": {
+      "emotional_understanding": { "score": 3, "max_score": 5, "reason": null },
+      "empathy_and_support": { "score": 3, "max_score": 5, "reason": null },
+      "contextual_relevance": { "score": 4, "max_score": 5, "reason": null },
+      "helpfulness_and_guidance": { "score": 4, "max_score": 5, "reason": null }
+    }
+  }
+]
