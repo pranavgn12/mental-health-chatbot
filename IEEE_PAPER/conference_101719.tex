@@ -87,14 +87,12 @@ vdmishra004@gmail.com\par}
 \end{tabular*}%
 }
 
-
-
-
 \maketitle
 
 \begin{abstract}
  Mental health chatbots struggle to capture users' experiences, emotions, and behavioral
- patterns across multiple conversations and provide reliable grounded information. To address this, we propose a chatbot concept architecture that uses Large Language Models (LLMs) at its core. It has episodic memory, mood and reflection tracking, and recurring pattern identification. These insights are consolidated into long-term memory and used alongside user background information to generate personalized responses. For informative queries, a knowledge retrieval component gathers reliable, grounded information from curated mental health resources. Together, these components provide personalized responses to user. Its core components are evaluated through its own dedicated benchmarks. Its modular architecture allows it to change and evolve quickly based on evolving user needs. 
+ patterns across multiple conversations and provide reliable grounded information. To address this, we propose a chatbot architecture that uses Large Language Models (LLMs) at its core to
+ make decisions and process information. It has episodic memory, mood and reflection tracking, and recurring pattern identification. These insights are consolidated into long-term memory and used alongside user background information to generate personalized responses. For informative queries, a knowledge retrieval component gathers reliable, grounded information from curated mental health resources. Together, these components provide personalized responses to user. Its core components are evaluated through its own dedicated benchmarks. Its modular architecture allows it to extend, modify and adapt to evolving requirements.
 \end{abstract}
 
 
@@ -103,8 +101,6 @@ Mental Health Support, Conversational Artificial Intelligence, Personalized Assi
 \end{IEEEkeywords}
 \section{Introduction}
 Mental health concerns like anxiety, depression, and stress can affect an individual's emotions and their day-to-day life functioning. Recent advances in AI have created an opportunity to make conversational chatbots that can chat and interact with users to understand them better, discuss their personal concerns, and try to solve their issues. However, understanding a person requires more than interpreting their individual messages. Their experiences, emotions, and mental state evolve over time. This makes it important to have continuity across multiple conversations to provide meaningfully good support.
-
-Systems such as Woebat, Wyasa, and Replika have explored numerous ways to approach conversational support. The research in affective computing and transformer-based models like LLMs such as ChatGPT has advanced Intelligence [1]. Maintaining the understanding of users across multiple conversations remains challenging.
 To address this, our work proposes a conversational system that tracks users' mood throughout the conversation and the user's previous context, which considers their experience from previous chats and behavioral patterns to provide continuity across conversations and personalized responses. For certain user queries that need reliable, precise answers, our knowledge retrieval system gathers reliable information and provides it.
 \begin{table*}[!t]
 \centering
@@ -113,7 +109,7 @@ To address this, our work proposes a conversational system that tracks users' mo
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{|m{2.3cm}|m{2.6cm}|m{4.2cm}|m{5.8cm}|}
 \hline
-\textbf{Study} & \textbf{Approach} & \textbf{Key Features} & \textbf{Comparison} \\
+\textbf{Study} & \textbf{Approach} & \textbf{Key Features} & \textbf{Proposed System Comparison} \\
 \hline
 
 Jaybhaye et al. \cite{b2} &
@@ -125,7 +121,7 @@ Focuses on education; proposed system emphasizes episodic memory. \\
 Subash et al. \cite{b3} &
 NLP, sentiment analysis &
 Mood tracking and distress patterns. &
-Adds episode management and memory consolidation. \\
+Has episode management and memory consolidation. \\
 \hline
 
 Verma et al. \cite{b4} &
@@ -255,10 +251,10 @@ Evidence-based Context Retrieval \\
 \end{table*}
 
 \section{Literature Review}
-
-Recent approaches to building chatbots use Natural Language Processing, machine learning, sentiment analysis, and LLMs. Tables~\ref{tab:literature} and~\ref{tab:chatbot_comparison} compare their approaches and features.
+Recent approaches to building chatbots use Natural Language Processing, machine learning, sentiment analysis, and LLMs. Tables~\ref{tab:literature} and~\ref{tab:chatbot_comparison} compare their approaches and features. Systems such as Woebot, Wyasa, and Replika have explored numerous ways to approach conversational support. The research in affective computing and transformer-based models like LLMs such as ChatGPT has advanced Intelligence [1].
 
 Jewell et al. \cite{b9} and Hao et al. \cite{b10} explored memory frameworks and episodic memory for maintaining context across interactions. Leung et al. \cite{b11} reviewed chatbot-based mental health interventions, reporting improvements in depressive symptoms.
+Despite these advancements, maintaining the understanding of users and their evolving mental state across multiple conversations still remains challenging, so we propose our system.
 \section{Proposed Methodology}
 \subsection{Proposed System Workflow}
 Our proposed system Fig.~\ref{fig:system_architecture} has two stages: real-time response generation and continuous learning through memory management. Together, these stages produce context-aware and personalized support across conversations.
@@ -275,7 +271,7 @@ When a user sends a message, the system determines whether the response needs ad
 The system tracks the user's mood and their realizations, called reflections, throughout the conversations until the completion of the episode, which confirms that it has either solved the user's issue or helped them plan their future. 
 The system summarizes what happened throughout the episode, including conversation history, their mood changes, and their realization. Then this summary is compared with previous episode summaries to identify recurring behaviors,  struggles, and mood patterns. Then these are combined with existing long-term memory. This memory is used in future for future conversations.
 \subsection{Frontend Application Interface}
-The React-based interface includes authentication pages, a chat window, and a conversation sidebar (Fig.~2). The \textbf{Your Account} panel provides access to user profiles, episodes, mood history, reflections, patterns, and long-term memory (Figs.~3--11), with options to review and edit supported information.
+The React-based interface includes authentication pages, a chat window, and a conversation sidebar (Fig.~2). The \textbf{Your Account} panel provides access to user profiles, episodes, mood history, reflections, patterns, and long-term memory (Figs.~3--6), with options to review and edit supported information.
 The frontend uses React and Vite for development, React Router and Axios for navigation and API communication, Lucide React for icons, and React Markdown and KaTeX for formatted responses.
 \begin{figure}
     \centering
@@ -377,10 +373,10 @@ The benchmark evaluates memory consolidation across 10 test cases covering reten
 \hline
 \textbf{Metric} & \textbf{Score} \\ \hline
 Total Test Cases & 10 \\ \hline
-Fact Precision (Heuristic) & 0.3375 \\ \hline
-Fact Recall (Heuristic) & 0.6750 \\ \hline
-Hallucination Rate (Heuristic) & 0.0875 \\ \hline
-Retention Accuracy (Heuristic) & 0.9630 \\ \hline
+Fact Precision (Rule-Based) & 0.3375 \\ \hline
+Fact Recall (Rule-Based) & 0.6750 \\ \hline
+Hallucination Rate (Rule-Based) & 0.0875 \\ \hline
+Retention Accuracy (Rule-Based) & 0.9630 \\ \hline
 Factual Support (LLM Judge) & 0.9810 \\ \hline
 Expected Fact Coverage & 0.9500 \\ \hline
 Previous Memory Preservation & 0.9400 \\ \hline
