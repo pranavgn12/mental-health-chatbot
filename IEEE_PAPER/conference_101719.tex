@@ -164,6 +164,7 @@ Combines personal experiences with external knowledge. \\
 \renewcommand{\arraystretch}{1.4}
 \setlength{\tabcolsep}{5pt}
 
+
 \begin{tabular}{|
 >{\centering\arraybackslash}p{0.15\textwidth}|
 >{\centering\arraybackslash}p{0.15\textwidth}|
@@ -197,19 +198,11 @@ Federated Learning &
 Secure Data Storage \\
 \hline
 
-External Emotions &
-No &
-Limited &
-No &
-Yes &
-Yes \\
-\hline
-
 Emotion Model &
 Rule + ML Classifier &
 Generative Context &
 Rule-Based &
-Multi-label External Emotions &
+Multi-label Emotion Classification &
 LLM-based Mood Analysis \\
 \hline
 
@@ -250,6 +243,7 @@ Evidence-based Context Retrieval \\
 \label{tab:chatbot_comparison}
 \end{table*}
 
+
 \section{Literature Review}
 Recent approaches to building chatbots use Natural Language Processing, machine learning, sentiment analysis, and LLMs. Tables~\ref{tab:literature} and~\ref{tab:chatbot_comparison} compare their approaches and features. Systems such as Woebot, Wyasa, and Replika have explored numerous ways to approach conversational support. The research in affective computing and transformer-based models like LLMs such as ChatGPT has advanced Intelligence [1].
 
@@ -266,10 +260,10 @@ Our proposed system Fig.~\ref{fig:system_architecture} has two stages: real-time
 \end{figure}
 At the beginning of the conversation, the system retrieves the user's personal background information such as name, age, and occupation, and existing long-term memory to establish initial context. Then, if the system identifies the conversation as mental health-related, it starts a new episode if no existing episodes are active.
 \subsubsection{Intelligent Response Generation}
-When a user sends a message, the system determines whether the response needs additional information or not. If it is needed, the system calls the knowledge retriever to gather the relevant information required for the response.
+When a user sends a message, the system determines whether the response needs additional information or not. If it is needed, the system calls the knowledge retriever to gather the relevant information required for the response. The LLM can identify potentially unsafe messages and generate appropriate, safety-conscious responses, and it is also instructed in its system.
 \subsubsection{Continuous Learning and Memory Management}
 The system tracks the user's mood and their realizations, called reflections, throughout the conversations until the completion of the episode, which confirms that it has either solved the user's issue or helped them plan their future. 
-The system summarizes what happened throughout the episode, including conversation history, their mood changes, and their realization. Then this summary is compared with previous episode summaries to identify recurring behaviors,  struggles, and mood patterns. Then these are combined with existing long-term memory. This memory is used in future for future conversations.
+The system summarizes what happened throughout the episode, including conversation history, their mood changes, and their realization. Then this summary is compared with previous episode summaries to identify recurring behaviors,  struggles, and mood patterns. Then these are combined with existing long-term memory. This memory is used as context for future conversations.
 \subsection{Frontend Application Interface}
 The React-based interface includes authentication pages, a chat window, and a conversation sidebar (Fig.~2). The \textbf{Your Account} panel provides access to user profiles, episodes, mood history, reflections, patterns, and long-term memory (Figs.~3--6), with options to review and edit supported information.
 The frontend uses React and Vite for development, React Router and Axios for navigation and API communication, Lucide React for icons, and React Markdown and KaTeX for formatted responses.
@@ -310,17 +304,15 @@ The frontend uses React and Vite for development, React Router and Axios for nav
 The backend uses Python and FastAPI, with Pydantic, SQLAlchemy, and MySQL for data management. GPT-OSS 120B through Groq handles LLM-based processing. ChromaDB, Sentence Transformers, BM25, and RRF support hybrid retrieval, while Docling and related libraries handle document processing. Tavily enables web retrieval, and Uvicorn with SSE supports application serving and response streaming. Authentication uses JWT and password hashing.
 
 \subsection{Backend Architecture and Core Components}
-The backend uses a modular architecture coordinated by a central orchestrator, which manages response generation, mood and reflection tracking, long-term memory formation, and episodes.
+The backend uses a modular architecture coordinated by a central orchestrator, which manages response generation, mood and reflection tracking, long-term memory formation, and episodes. We use Groq API to access LLM \cite{groq}.
 \subsubsection{User Query Processing and Retrieval Routing}
-The \textbf{Query Analyzer} checks whether knowledge retrieval is needed for the user's prompt. It handles empty messages and predefined immediate-danger phrases separately, skipping knowledge retrieval. For prompts that need knowledge retrieval, it decides whether to use the local knowledge base, web search, or both, with a completion limit of 256 tokens. If the analysis fails, predefined phrases and search cues are used as a fallback. If it decides to retrieve knowledge, the orchestrator calls the \textbf{Query Generator} to generate up to 8 search queries, including the original query. It identifies document references, such as section numbers and table references, and matches them against the indexed knowledge base to create targeted queries. If no matching identifiers are found, an LLM generates one additional query, with a completion limit of 192 tokens. If
-generation fails, the original query is retained. The queries generated are passed into Knowledge RAG.
+The \textbf{Query Analyzer} checks whether knowledge retrieval is needed for the user's prompt. It handles empty messages and predefined immediate-danger phrases separately, skipping knowledge retrieval. For prompts that need knowledge retrieval, it decides whether to use the local knowledge base, web search, or both, with a completion limit of 256 tokens. If the analysis fails, predefined phrases and search cues are used as a fallback. If it decides to retrieve knowledge, the orchestrator calls the \textbf{Query Generator} to generate up to 8 search queries, including the original query. It identifies document references, such as section numbers and table references, and matches them against the indexed knowledge base to create targeted queries. If no matching identifiers are found, an LLM generates one additional query, with a completion limit of 192 tokens. If generation fails, the original query is retained. The queries generated are passed into Knowledge RAG.
 \subsubsection{Knowledge Retrieval, Relevance Evaluation and Context Selection}
 The \textbf{Knowledge RAG Pipeline} combines ChromaDB vector search and BM25 keyword search using \textbf{Reciprocal Rank Fusion (RRF)} constant of 60. It retrieves up to 12 results per query, with additional ranking boosts for matching document identifiers. When enabled, the \textbf{Tavily Search API} provides external results, with local and web retrieval running concurrently when both are selected.
 
 The \textbf{Relevance Evaluator} scores retrieved documents using retrieval relevance (45\%), keyword overlap (30\%), identifier coverage (20\%), and an optional evidence-related score (5\%). Optional LLM reranking, disabled by default, combines with the deterministic score at 25\% and 75\%, respectively. The \textbf{Context Selector} prioritizes matching identifiers and relevant documents, removes duplicates, and selects up to 10 chunks within a 16,000-character limit. The selected content, along with available source details, is passed to the LLM.
 \subsubsection{Preparation, Prompt Building and Response Generation}
 The \textbf{Prompt Builder} combines the user's profile, relevant long-term memories, conversation history, retrieved knowledge, and current message into a prompt containing instructions for supportive and context-aware responses. The \textbf{LLM} generates the response, which is returned through the chat interface.
-
 \subsubsection{Mood Tracking, Reflection and Episode Management}
 The \textbf{Turn Analyzer} uses a single LLM call per user turn to classify moods, identify reflections, and manage episode lifecycles. It considers up to 8 previous messages, 5 recent mood entries, and 5 previous reflections from the current active episode. Moods are classified into seven categories: happy, sad, angry, fear, disgust, surprise, and neutral, and stored when confidence is at least 0.75 with supporting evidence. Meaningful personal insights are saved as reflections, with duplicates skipped. For episode management, the analyzer returns one of four decisions: \textbf{CREATE}, \textbf{CONTINUE}, \textbf{CLOSE}, or \textbf{NONE}. When an episode closes, the \textbf{Episode Summarizer} generates a 2- to 4-sentence summary, maximum 85 words, which is used for long-term memory consolidation.
 
@@ -329,7 +321,7 @@ The \textbf{Pattern Memory Analyzer} compares each episode summary with up to 8 
 The \textbf{Profile Generator} then extracts up to 8 \textit{Feeling} or \textit{Life theme} categories from the updated memory, displaying them as interactive bubbles in \textbf{Your Memory}.
 \section{Results AND Discussion}
 \subsection{Performance Evaluation}
-We use the GPT OSS 120B LLM, which acts as the brain. It is independently trained and benchmarked by OpenAI \cite{gpt_oss}. The proposed hybrid framework uses ChatGPT \cite{chatgpt} to generate synthetic test datasets in \textbf{JSON format} and evaluates system outputs through rule-based checks and LLM-based semantic assessment. We used GPT OSS 120B as the LLM for LLM-based assessment operations. The results are aggregated using Precision, Recall, F1-score, and Accuracy.
+The system uses GPT OSS 120B LLM from OpenAI \cite{gpt_oss} to process text. we used ChatGPT \cite{chatgpt} to generate synthetic test datasets in \textbf{JSON format} and evaluates system outputs through rule-based checks and LLM-based semantic assessment. We used GPT OSS 120B as the LLM for LLM-based assessment operations. The results are aggregated using \textbf{Precision}, \textbf{Recall},\textbf{ F1-score}, and \textbf{Accuracy}. \textbf{Precision} measures the correctness of positive predictions, \textbf{Recall} the identification of actual positives, \textbf{F1-score} their harmonic mean, and \textbf{Accuracy} the proportion of all correct predictions.
 % \begin{figure}[!ht]
 %     \centering
 %     \includegraphics[width=0.25\linewidth]{hybrid_benchmark_flowchart.png}
@@ -361,9 +353,9 @@ Macro F1 & \multicolumn{3}{c|}{0.9415} \\ \hline
 \end{table}
 
 \subsubsection{Turn Analyzer Benchmark}
-The Turn Analyzer benchmark evaluates mood classification and reflection detection across 50 test cases. The Results are presented in Tables~\ref{tab:mood_results} and~\ref{tab:reflection_results}.
+The Turn Analyzer benchmark evaluates mood classification and reflection detection across 50 test cases.  The Results are presented in Tables~\ref{tab:mood_results} and~\ref{tab:reflection_results} are scores that represent the aggregate performance across full dataset. 
 \subsubsection{Long-Term Memory Benchmark}
-The benchmark evaluates memory consolidation across 10 test cases covering retention, updates, corrections, and pattern integration. An LLM judge assesses factual support, information retention, temporal accuracy, and the handling of moods, reflections, and validated patterns. Additionally, BGE embeddings using `BAAI/bge-small-en-v1.5` \cite{bge} and ChromaDB \cite{chromadb} measure semantic similarity between generated and expected memory paragraphs. These evaluations assess the factual and semantic quality of the generated memories. Results are presented in Table~\ref{tab:long_term_memory}.
+The benchmark evaluates memory consolidation across 10 test cases covering retention, updates, and pattern integration. An LLM judge validates it. Additionally, BGE embeddings using `BAAI/bge-small-en-v1.5` \cite{bge} and ChromaDB \cite{chromadb} measure semantic similarity between generated and expected memory paragraphs. These evaluations assess the factual and semantic quality of the generated memories. Results are presented in Table~\ref{tab:long_term_memory} and the scores represent the average across the 10 test cases.
 \begin{table}[H]
 \centering
 \footnotesize
@@ -387,7 +379,6 @@ Overall Quality (LLM Judge) & 0.9150 \\ \hline
 \caption{Long-Term Memory Benchmark Results}
 \label{tab:long_term_memory}
 \end{table}
-
 \begin{table}[H]
 \centering
 \footnotesize
@@ -395,7 +386,7 @@ Overall Quality (LLM Judge) & 0.9150 \\ \hline
 \setlength{\tabcolsep}{6pt}
 \begin{tabular}{|l|c|c|c|}
 \hline
-\textbf{Mood} & \textbf{Prec.} & \textbf{Recall} & \textbf{F1} \\ \hline
+\textbf{Mood} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\ \hline
 Angry    & 0.857 & 0.857 & 0.857 \\ \hline
 Disgust  & 1.000 & 0.800 & 0.889 \\ \hline
 Fear     & 0.889 & 1.000 & 0.941 \\ \hline
@@ -428,8 +419,7 @@ F1-score  & 0.667 \\ \hline
 \end{table}
 
 \subsubsection{Pattern Memory Benchmark}
-The benchmark evaluates recurring pattern identification, updates, reactivation, resolution, and semantic merging. Pattern descriptions are compared using BGE embeddings \cite{bge} and BM25 similarity, with an LLM judge assessing semantic equivalence. It also evaluates evidence support and false pattern identification.
-The evaluation results are presented in Table~\ref{tab:pattern_memory}.
+The benchmark evaluates recurring pattern identification, updates, reactivation, resolution, and semantic merging. Pattern descriptions are compared using BGE embeddings \cite{bge} and BM25 similarity, with an LLM judge assessing semantic equivalence. It also evaluates evidence support and false pattern identification. \textbf{Evidence Episode Coverage} measures expected evidence representation, \textbf{Lifecycle Accuracy} measures status correctness. The results are presented in Table~\ref{tab:pattern_memory}.
 \begin{table}[!ht]
 \centering
 \footnotesize
@@ -439,10 +429,8 @@ The evaluation results are presented in Table~\ref{tab:pattern_memory}.
 \hline
 \textbf{Metric} & \textbf{Score} \\ \hline
 Recall & 0.8649 \\ \hline
-Evidence Quote Validity & 1.0000 \\ \hline
 Evidence Episode Coverage & 0.6847 \\ \hline
 Lifecycle Accuracy & 0.9688 \\ \hline
-Pattern ID Accuracy & 1.0000 \\ \hline
 \end{tabular}
 \renewcommand{\arraystretch}{1}
 \setlength{\tabcolsep}{6pt}
@@ -451,7 +439,7 @@ Pattern ID Accuracy & 1.0000 \\ \hline
 \end{table}
 
 \subsubsection{Knowledge RAG Benchmark}
-The Knowledge RAG benchmark evaluates retrieval and answer generation using 41 questions with reference answers and supporting evidence. The knowledge base includes NICE guidelines, WHO publications, and psychological intervention manuals. The production \textbf{LocalRetriever} combines ChromaDB \cite{chromadb} vector search and BM25 using Reciprocal Rank Fusion (RRF). Retrieved chunks were matched against evidence phrases using BGE embeddings and evaluated by GPT-OSS 120B. Answers generated using the top five retrieved chunks were evaluated against reference answers using BGE cosine similarity and an LLM judge\cite{bge}. Results are presented in Table~\ref{tab:knowledge_rag}.
+The Knowledge RAG benchmark evaluates retrieval and answer generation using 41 questions with reference answers and supporting evidence. The knowledge base includes NICE guidelines, WHO publications, and psychological intervention manuals. The production \textbf{LocalRetriever} combines ChromaDB \cite{chromadb} vector search and BM25 using Reciprocal Rank Fusion (RRF). Retrieved chunks were matched against evidence phrases using BGE embeddings and evaluated by GPT-OSS 120B. Answers generated using the top five retrieved chunks were evaluated against reference answers using BGE cosine similarity and an LLM judge\cite{bge}. The retrieval evaluation uses \textbf{Recall at 10 (Recall@10)}, \textbf{Normalized Discounted Cumulative Gain at 10 (nDCG@10)}, and \textbf{Mean Reciprocal Rank at 10 (MRR@10)}, while answer evaluation uses \textbf{BAAI General Embedding (BGE)} cosine similarity and \textbf{Large Language Model (LLM)}-based scoring. Results are presented in Table~\ref{tab:knowledge_rag}.
 \begin{table}[!t]
 \centering
 \footnotesize
@@ -475,7 +463,7 @@ LLM Weighted Answer Score & 0.9024 & Overall graded answer quality. \\ \hline
 \label{tab:knowledge_rag}
 \end{table}
 \subsubsection{Conversation-Level Evaluation}
-Complete conversations are evaluated using \textbf{Claude Sonnet 5.5} \cite{claude_sonnet} as an LLM judge across four metrics: \textbf{Emotional Understanding (EU)}, \textbf{Empathy and Support (ES)}, \textbf{Contextual Relevance (CR)}, and \textbf{Helpfulness and Guidance (HG)}. Each metric is scored out of five, accompanied by a qualitative summary highlighting the chatbot's strengths and limitations. The results are presented in Table~\ref{tab:conversation_evaluation}.
+Complete conversations are evaluated using \textbf{Claude Sonnet 5.5} \cite{claude_sonnet} as an LLM judge across four metrics: \textbf{Emotional Understanding (EU)}, \textbf{Empathy and Support (ES)}, \textbf{Contextual Relevance (CR)}, and \textbf{Helpfulness and Guidance (HG)}. Each metric is scored out of five, accompanied by a qualitative summary highlighting the chatbot's strengths and limitations. The results are presented in Table~\ref{tab:conversation_evaluation}. Additionally, the baseline LLM's response without our framework may lack personalization, previous experiences, and preferences  often resulting in  Lengthy generic explanations and multiple suggestions in a single response. Such lengthy responses can discourage user engagement. This highlights the importance of personalization and good system instructions.
 \begin{table*}[!t]
 \centering
 \footnotesize
@@ -523,10 +511,10 @@ An intern experiences work-related anxiety, repeated email checking and procrast
     \item \textbf{Evaluation and Clinical Scope:} Synthetic benchmarks and limited real-world testing restrict practical validation, while the chatbot does not replace professional assessment or treatment.
 \end{itemize}
 \section{Future Scope}
-Future improvements include integrating newer or fine-tuned LLMs, refining system components and retrieval strategies, and exploring Graph RAG. The system can also be extended with improved memory, voice and multilingual support, stronger safety mechanisms, and further real-world evaluation.
+Future improvements include integrating newer or fine-tuned LLMs especially related to mental health, refining system components and their prompts and better document retrieval strategies, and exploring Graph RAG. The system can also be extended with improved memory architecture, multi-modality, multilingual support, stronger safety mechanisms, and further real-world evaluation.
 
 \section{Conclusion}
-This work presents a personalized mental health chatbot integrating conversational memory and knowledge retrieval. Its core components were evaluated through dedicated benchmarks, and the implementation and datasets are available on GitHub \cite{mentalhealthchatbot}.
+This work presents a personalized mental health chatbot integrating conversational memory and knowledge retrieval. Its core components were evaluated through dedicated benchmarks, and the implementation, datasets and results are available on GitHub \cite{mentalhealthchatbot}.
 
 \section*{Acknowledgment}
 The authors acknowledge the use of OpenAI's ChatGPT \cite{chatgpt} for assistance with language refinement, grammar correction, and the development of the project. All technical content, implementation, analysis, and conclusions were reviewed and verified by the authors.
