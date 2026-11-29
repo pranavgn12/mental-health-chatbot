@@ -12,7 +12,7 @@ A full-stack mental health support chatbot built with a React/Vite interface and
 - Context-aware memory using episodes and behavioral patterns
 - Long-term personal memory updates
 - Document upload and knowledge-base extraction
-- Hybrid local knowledge retrieval (Chroma vector search + BM25/RRF)
+- Hybrid local knowledge retrieval (Chroma vector search + BM25/RRF) & Web based using tavily api
 - React interface with Markdown, GitHub-flavored Markdown, math rendering, and profile views
 - Benchmark datasets and saved evaluation reports for RAG and memory components
 
