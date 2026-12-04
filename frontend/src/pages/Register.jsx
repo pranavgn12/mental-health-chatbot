@@ -4,7 +4,7 @@ import "../styles/Register.css";
 import ProfileForm, { emptyProfile } from "../components/ProfileForm";
 
 const API_BASE = (
-    import.meta.env.VITE_API_URL || "http://localhost:8000"
+    import.meta.env.VITE_API_URL || "http://localhost:8001"
 ).replace(/\/+$/, "");
 
 // Change this if your FastAPI route uses a different path.
